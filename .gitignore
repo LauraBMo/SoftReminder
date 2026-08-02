@@ -1,0 +1,27 @@
+*.iml
+.gradle
+/local.properties
+.idea
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Locally built APKs (share by hand, not via git)
+*.apk
+
+# Claude Code's per-machine permission state, not project config
+/.claude/settings.local.json
+
+# Release-signing credentials — never committed, filled in locally per machine
+/keystore.properties
+
+# Internal planning/design notes — kept local, not part of the public repo
+*.org
+
+# Local-only, not part of the public repo
+/.local-backups/
+/SoftReminder-handoff.zip
+/softreminder-claude-design/
