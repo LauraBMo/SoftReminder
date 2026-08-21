@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.data.ReminderJsonTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:41.292Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.072">
+  <properties/>
+  <testcase name="decode_missingPausedKey_migratesToActive" classname="com.softreminders.data.ReminderJsonTest" time="0.022"/>
+  <testcase name="roundTrip_preservesPausedOffset_includingZero" classname="com.softreminders.data.ReminderJsonTest" time="0.002"/>
+  <testcase name="decode_missingThreshold_migratesToDefault" classname="com.softreminders.data.ReminderJsonTest" time="0.0"/>
+  <testcase name="roundTrip_preservesSteadyCycle" classname="com.softreminders.data.ReminderJsonTest" time="0.002"/>
+  <testcase name="encode_empty_isEmptyJsonArray" classname="com.softreminders.data.ReminderJsonTest" time="0.0"/>
+  <testcase name="decode_emptyOrJunk_yieldsEmptyList" classname="com.softreminders.data.ReminderJsonTest" time="0.001"/>
+  <testcase name="decode_missingSteadyKey_migratesToDefaultKind" classname="com.softreminders.data.ReminderJsonTest" time="0.001"/>
+  <testcase name="encode_activeReminder_omitsPausedKeyEntirely" classname="com.softreminders.data.ReminderJsonTest" time="0.0"/>
+  <testcase name="roundTrip_preservesEveryField_inOrder" classname="com.softreminders.data.ReminderJsonTest" time="0.002"/>
+  <testcase name="encode_usesExactSchemaKeys" classname="com.softreminders.data.ReminderJsonTest" time="0.037"/>
+  <testcase name="decode_oneBadEntry_keepsTheGoodNeighbours" classname="com.softreminders.data.ReminderJsonTest" time="0.001"/>
+  <testcase name="encode_defaultKind_omitsSteadyKeyEntirely" classname="com.softreminders.data.ReminderJsonTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.ui.NowTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:41.489Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.008">
+  <properties/>
+  <testcase name="interval_isOnePercentOfTheCycle_inTheAdaptiveRange" classname="com.softreminders.ui.NowTest" time="0.004"/>
+  <testcase name="interval_clampsToTheFloorForVeryShortCycles" classname="com.softreminders.ui.NowTest" time="0.001"/>
+  <testcase name="interval_clampsToTheCapForLongCycles" classname="com.softreminders.ui.NowTest" time="0.0"/>
+  <testcase name="interval_fallsBackToTheCapWhenNothingIsRunning" classname="com.softreminders.ui.NowTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

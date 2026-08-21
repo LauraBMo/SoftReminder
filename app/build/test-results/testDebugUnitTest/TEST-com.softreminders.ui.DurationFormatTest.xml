@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.ui.DurationFormatTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:41.407Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.073">
+  <properties/>
+  <testcase name="split_remainderRounds_toAWholeCountOfTheSecondUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.009"/>
+  <testcase name="split_subMinuteValues_readInSeconds" classname="com.softreminders.ui.DurationFormatTest" time="0.007"/>
+  <testcase name="halfValues_stepUpToTheBiggerUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.002"/>
+  <testcase name="wholeValues_useTheLargestExactUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.001"/>
+  <testcase name="split_untidyValues_carryTheRemainderIntoTheNextUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.0"/>
+  <testcase name="untidyValues_stayInTheSmallerUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.0"/>
+  <testcase name="halfWeek_keepsItsOwnWording" classname="com.softreminders.ui.DurationFormatTest" time="0.003"/>
+  <testcase name="split_wholeValues_readAsOneUnit" classname="com.softreminders.ui.DurationFormatTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

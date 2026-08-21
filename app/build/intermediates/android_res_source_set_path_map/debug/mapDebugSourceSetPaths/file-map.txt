@@ -1,0 +1,7 @@
+com.softreminders.app-pngs-0 /workspace/app/build/generated/res/pngs/debug
+com.softreminders.app-updated_navigation_xml-1 /workspace/app/build/generated/updated_navigation_xml/debug
+com.softreminders.app-packageDebugResources-2 /workspace/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.softreminders.app-packageDebugResources-3 /workspace/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.softreminders.app-debug-4 /workspace/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.softreminders.app-debug-5 /workspace/app/src/debug/res
+com.softreminders.app-main-6 /workspace/app/src/main/res

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.data.SteadyResetTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:41.372Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.005">
+  <properties/>
+  <testcase name="earlyReset_waitsOutTheRemainder" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <testcase name="invalidDuration_fallsBackToNow" classname="com.softreminders.data.SteadyResetTest" time="0.001"/>
+  <testcase name="futureStart_stillSchedulesTheOrangeBoundary" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <testcase name="negativeElapsed_clampsToZeroFraction_andStaysGreen" classname="com.softreminders.data.SteadyResetTest" time="0.001"/>
+  <testcase name="lateReset_carriesTheOvershootAsElapsed" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <testcase name="exactBoundaryReset_landsAtZero" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <testcase name="veryLateReset_skipsMissedCyclesAndKeepsTheGrid" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <testcase name="resetWhileWaiting_isANoOp" classname="com.softreminders.data.SteadyResetTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.domain.ReminderTimerTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:41.380Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.022">
+  <properties/>
+  <testcase name="pausedReminder_stillClampsAnOverrunOffset" classname="com.softreminders.domain.ReminderTimerTest" time="0.002"/>
+  <testcase name="pausedReminder_fractionIsFrozenAsTheClockRuns" classname="com.softreminders.domain.ReminderTimerTest" time="0.0"/>
+  <testcase name="pauseThenResume_roundTripsThePosition" classname="com.softreminders.domain.ReminderTimerTest" time="0.001"/>
+  <testcase name="elapsedFraction_clampsToUnitInterval" classname="com.softreminders.domain.ReminderTimerTest" time="0.0"/>
+  <testcase name="cycleColor_matchesSharpBands" classname="com.softreminders.domain.ReminderTimerTest" time="0.012"/>
+  <testcase name="pausedReminder_hasNoNextBoundary" classname="com.softreminders.domain.ReminderTimerTest" time="0.001"/>
+  <testcase name="elapsedFraction_invalidInputsReturnZero" classname="com.softreminders.domain.ReminderTimerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

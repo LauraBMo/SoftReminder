@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Classic AppWidgetProvider. updatePeriodMillis=1800000 (30 min, the platform
+     minimum): the boundary alarm in Ticker is still what makes color changes
+     land on time, but it is a chain that Doze/app-standby can break. This is the
+     independent SELF-HEALING NET — the OS re-delivers APPWIDGET_UPDATE, which
+     repaints in full and re-arms the alarm, so a dropped tick costs at most 30
+     minutes of stale color instead of forever. It does not wake the device (the
+     platform stopped waking for this at API 17), so the battery cost is nil.
+     It was 0 in v3, on the assumption the self-tick alone was reliable; days of
+     frozen-green tiles on OnePlus showed it is not.
+     The real square-tile grid is the initialLayout (§3: correct metadata). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="58dp"
+    android:minHeight="58dp"
+    android:minResizeWidth="40dp"
+    android:minResizeHeight="40dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:previewImage="@mipmap/ic_launcher"
+    android:initialLayout="@layout/widget_softreminder"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

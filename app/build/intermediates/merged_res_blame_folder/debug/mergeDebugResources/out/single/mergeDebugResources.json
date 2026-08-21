@@ -1,0 +1,30 @@
+[
+    {
+        "merged": "com.softreminders.app-debug-34:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.softreminders.app-main-36:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.softreminders.app-main-36:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/xml_soft_reminder_widget_info.xml.flat",
+        "source": "com.softreminders.app-main-36:/xml/soft_reminder_widget_info.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/drawable_tile_fill.xml.flat",
+        "source": "com.softreminders.app-main-36:/drawable/tile_fill.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.softreminders.app-main-36:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/layout_widget_softreminder.xml.flat",
+        "source": "com.softreminders.app-main-36:/layout/widget_softreminder.xml"
+    },
+    {
+        "merged": "com.softreminders.app-debug-34:/drawable_tile_ink.xml.flat",
+        "source": "com.softreminders.app-main-36:/drawable/tile_ink.xml"
+    }
+]

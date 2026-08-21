@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.softreminders.domain.SteadyCyclePauseResumeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-08-20T18:31:40.968Z" hostname="c-6a874362-0167ce52-37e269ab63cc" time="0.026">
+  <properties/>
+  <testcase name="pauseWhileWaiting_preservesFutureAnchor" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.008"/>
+  <testcase name="pauseMidCycle_steadyMaintainsGrid" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.001"/>
+  <testcase name="pauseAtNegativeElapsed_resumeAfterBoundary" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.007"/>
+  <testcase name="steadyCycleReset_afterPauseAndOverrun" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.002"/>
+  <testcase name="multiplePauseResume_noDrift" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.001"/>
+  <testcase name="resumeAfterWaiting_jumpsToCorrectState" classname="com.softreminders.domain.SteadyCyclePauseResumeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

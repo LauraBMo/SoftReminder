@@ -183,4 +183,136 @@ class SteadyCyclePauseResumeTest {
         assertEquals(start + durMs, newStart)
         assertEquals(2 * 3_600_000L, resetNow - newStart) // 2h elapsed of new cycle
     }
+
+    @Test
+    fun pauseResume_withNegativeElapsed_preservesCorrectState() {
+        // Test the specific edge case: negative elapsed time handling
+        // This verifies that when a reminder is paused before its start time
+        // (negative elapsed), the resume correctly handles the state transition
+        
+        val now = 1_000_000L
+        val futureStart = now + 1_800_000L // 30 min in future
+        val durMs = 8 * 3_600_000L // 8h
+        
+        val active = Reminder(
+            id = 1L, text = "pill", durationMinutes = 480,
+            startTimestamp = futureStart, steadyCycle = true
+        )
+        
+        // Pause while waiting (elapsed = -1_800_000ms)
+        val paused = active.copy(pausedElapsedMs = now - futureStart)
+        
+        // Verify negative elapsed is handled
+        assert(paused.pausedElapsedMs!! < 0)
+        
+        // Resume after the original start time has passed
+        val resumeNow = futureStart + 3_600_000L // 1h into cycle
+        val resumed = paused.copy(
+            startTimestamp = resumeNow - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Fraction should be correct: 1h / 8h = 0.125
+        assertEquals(0.125f, resumed.elapsedFraction(resumeNow), 1e-6f)
+    }
+
+    @Test
+    fun steadyCycle_pauseResume_maintainsGridAlignment() {
+        // Verify that steady-cycle reminders maintain their grid alignment
+        // across multiple pause/resume cycles without drifting
+        
+        val originalStart = 1_000_000L
+        val cycleDur = 8 * 3_600_000L // 8h
+        
+        var reminder = Reminder(
+            id = 1L, text = "pill", durationMinutes = 480,
+            startTimestamp = originalStart, steadyCycle = true
+        )
+        
+        // Perform several pause/resume cycles at different points
+        val times = listOf(
+            originalStart + 2 * 3_600_000L, // 2h
+            originalStart + 4 * 3_600_000L, // 4h
+            originalStart + 6 * 3_600_000L, // 6h
+            originalStart + 9 * 3_600_000L, // 9h (next cycle)
+        )
+        
+        for (pauseTime in times) {
+            // Calculate what the elapsed should be at this point
+            val expectedElapsed = pauseTime - reminder.startTimestamp
+            val expectedFraction = (expectedElapsed % cycleDur).toFloat() / cycleDur.toFloat()
+            
+            // Pause
+            val paused = reminder.copy(pausedElapsedMs = pauseTime - reminder.startTimestamp)
+            
+            // Resume immediately (no time drift)
+            reminder = paused.copy(
+                startTimestamp = pauseTime - paused.pausedElapsedMs!!,
+                pausedElapsedMs = null
+            )
+            
+            // Verify fraction matches expected
+            assertEquals(expectedFraction, reminder.elapsedFraction(pauseTime), 1e-5f)
+        }
+        
+        // After all cycles, verify we're still aligned to the original grid
+        val finalTime = originalStart + 9 * 3_600_000L
+        val expectedFinalFraction = ((9 * 3_600_000L) % cycleDur).toFloat() / cycleDur.toFloat()
+        assertEquals(expectedFinalFraction, reminder.elapsedFraction(finalTime), 1e-5f)
+    }
+
+    @Test
+    fun pauseResume_rapidCycles_noAccumulatedError() {
+        // Test rapid pause/resume cycles to ensure no floating-point accumulation errors
+        
+        val start = 1_000_000L
+        var reminder = Reminder(
+            id = 1L, text = "pill", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        // Perform 100 rapid pause/resume cycles at the same timestamp
+        val fixedTime = start + 4 * 3_600_000L // Always at 4h mark
+        
+        repeat(100) {
+            val paused = reminder.copy(pausedElapsedMs = fixedTime - reminder.startTimestamp)
+            reminder = paused.copy(
+                startTimestamp = fixedTime - paused.pausedElapsedMs!!,
+                pausedElapsedMs = null
+            )
+        }
+        
+        // After 100 cycles, should still be exactly at 0.5 (4h / 8h)
+        assertEquals(0.5f, reminder.elapsedFraction(fixedTime), 1e-6f)
+    }
+
+    @Test
+    fun negativeElapsed_boundaryCrossing_behavior() {
+        // Test behavior when a reminder with negative elapsed crosses a boundary
+        
+        val now = 1_000_000L
+        val futureStart = now + 30_000L // 30 seconds in future
+        
+        val active = Reminder(
+            id = 1L, text = "pill", durationMinutes = 10, // 10 min cycle
+            startTimestamp = futureStart, steadyCycle = true
+        )
+        
+        // Pause while waiting
+        val paused = active.copy(pausedElapsedMs = now - futureStart)
+        
+        // Verify it's frozen at 0 while paused
+        assertEquals(0f, paused.elapsedFraction(now), 1e-6f)
+        assertEquals(0f, paused.elapsedFraction(now + 10_000L), 1e-6f)
+        
+        // Resume after start time
+        val resumeTime = futureStart + 5 * 60_000L // 5 min into cycle
+        val resumed = paused.copy(
+            startTimestamp = resumeTime - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Should be at 5min / 10min = 0.5
+        assertEquals(0.5f, resumed.elapsedFraction(resumeTime), 1e-6f)
+    }
 }

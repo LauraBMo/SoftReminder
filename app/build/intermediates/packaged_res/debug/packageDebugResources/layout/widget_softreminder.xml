@@ -1,0 +1,802 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Physical scaffold: 6 rows x 4 cols = 24 fixed-id slots.
+     The provider picks how many COLUMNS to fill from the widget's size and hides
+     the rest, so one scaffold renders every shape (single column up to 6,
+     single row up to 4, square up to 4x4) while keeping fixed
+     tile ids for instant partial-recolor. Slot id = row*4 + col. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/empty_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="10dp"
+        android:text="Tap to set reminder"
+        android:textColor="#2A2724"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_0"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_0"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_0"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_0"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_1"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_1"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_2"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_2"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_3"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_3"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_4"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_4"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_5"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_5"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_5"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_5"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_6"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_6"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_6"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_6"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_7"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_7"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_7"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_7"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_8"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_8"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_8"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_8"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_9"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_9"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_9"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_9"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_10"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_10"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_10"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_10"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_11"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_11"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_11"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_11"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_12"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_12"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_13"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_13"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_13"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_13"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_14"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_14"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_14"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_14"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_15"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_15"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_15"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_15"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_16"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_16"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_16"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_16"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_17"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_17"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_17"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_17"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_18"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_18"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_18"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_18"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_19"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_19"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_19"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_19"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:id="@+id/tile_container_20"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_20"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_20"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_20"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_21"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_21"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_21"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_21"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_22"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_22"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_22"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_22"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+            <FrameLayout
+                android:id="@+id/tile_container_23"
+                android:layout_width="58dp"
+                android:layout_height="58dp"
+                android:padding="3dp"
+                android:visibility="gone">
+                <ImageView
+                    android:id="@+id/tile_ink_23"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_ink"
+                    android:contentDescription="@null" />
+                <ImageView
+                    android:id="@+id/tile_fill_23"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_margin="2dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/tile_fill"
+                    android:contentDescription="@null" />
+                <TextView
+                    android:id="@+id/tile_text_23"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:maxLines="3"
+                    android:padding="4dp"
+                    android:textColor="#2A2724"
+                    android:textSize="10sp" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
