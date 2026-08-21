@@ -52,17 +52,12 @@ class ReminderStore private constructor(context: Context) {
     /**
      * The list the WIDGET paints: paused reminders are hidden entirely.
      *
-     * ⚠ This and [activeIdAt] must be used together and by every widget-side
-     * caller. The widget's per-tile reset PendingIntent carries a LIST INDEX, so
-     * if the paint path filtered paused reminders while the tap path resolved
-     * that index against the unfiltered list, tapping a tile would reset the
-     * WRONG reminder as soon as anything was paused. The unfiltered `idAt` that
-     * used to live here was deleted rather than left as a trap.
+     * ⚠ Widget tap handlers must resolve a tile by its reminder [Reminder.id],
+     * not by list index. The tap's PendingIntent carries an id and the handler
+     * re-finds the row in the CURRENT snapshot, so a delete or pause between
+     * paint and tap can no longer reset the WRONG reminder.
      */
     fun activeSnapshot(): List<Reminder> = _reminders.value.filter { !it.isPaused }
-
-    /** id of the reminder at a tile slot (index into [activeSnapshot]), or null. */
-    fun activeIdAt(index: Int): Long? = activeSnapshot().getOrNull(index)?.id
 
     // ── writes ─────────────────────────────────────────────────────────────
 
