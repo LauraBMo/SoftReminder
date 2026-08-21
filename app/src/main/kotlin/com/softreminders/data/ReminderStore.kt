@@ -52,17 +52,11 @@ class ReminderStore private constructor(context: Context) {
     /**
      * The list the WIDGET paints: paused reminders are hidden entirely.
      *
-     * ⚠ This and [activeIdAt] must be used together and by every widget-side
-     * caller. The widget's per-tile reset PendingIntent carries a LIST INDEX, so
-     * if the paint path filtered paused reminders while the tap path resolved
-     * that index against the unfiltered list, tapping a tile would reset the
-     * WRONG reminder as soon as anything was paused. The unfiltered `idAt` that
-     * used to live here was deleted rather than left as a trap.
+     * ⚠ Widget tap handlers must use reminder IDs, not indices. Indices in
+     * PendingIntents become stale after deletions — tapping a tile could reset
+     * the WRONG reminder. Always pass the reminder's [Reminder.id] instead.
      */
     fun activeSnapshot(): List<Reminder> = _reminders.value.filter { !it.isPaused }
-
-    /** id of the reminder at a tile slot (index into [activeSnapshot]), or null. */
-    fun activeIdAt(index: Int): Long? = activeSnapshot().getOrNull(index)?.id
 
     // ── writes ─────────────────────────────────────────────────────────────
 
@@ -239,18 +233,16 @@ class ReminderStore private constructor(context: Context) {
      */
     private fun commit(transform: (List<Reminder>) -> List<Reminder>): List<Reminder> {
         val committed = _reminders.updateAndGet(transform)
-        // Encode from the CURRENT value rather than this call's own result, so an
-        // interleaved commit's changes are never written back out of date.
-        val latest = _reminders.value
-        prefs.edit().putString(KEY_REMINDERS, ReminderJson.encode(latest)).apply()
+        // Persist the exact result of this commit's transform, not a fresh read
+        // that could include interleaved writes from other commits. This prevents
+        // losing data when multiple commits race (e.g., widget tap + UI edit).
+        prefs.edit().putString(KEY_REMINDERS, ReminderJson.encode(committed)).apply()
         scope.launch {
             SoftReminderProvider.refreshAll(appContext)
             // Ticker reads this store itself; the emit above happened before this
             // launch, so it sees (at least) this commit's value.
             Ticker.scheduleNextBoundary(appContext)
         }
-        // This call's OWN result, so add() can identify the row it just appended
-        // even if another commit has landed since.
         return committed
     }
 

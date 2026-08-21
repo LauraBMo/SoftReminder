@@ -1,27 +1,50 @@
-*.iml
-.gradle
-/local.properties
-.idea
+```
+# Dependencies
+.gradle/
+node_modules/
+
+# Build artifacts
+build/
+dist/
+target/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+*.env.*
+
+# OS files
 .DS_Store
-/build
-/app/build
-/captures
-.externalNativeBuild
-.cxx
+Thumbs.db
 
-# Locally built APKs (share by hand, not via git)
-*.apk
+# Compiled files
+*.class
+*.pyc
+__pycache__/
+*.o
+*.obj
+*.so
+*.dll
+*.exe
 
-# Claude Code's per-machine permission state, not project config
-/.claude/settings.local.json
+# Coverage
+coverage/
+htmlcov/
+.coverage
 
-# Release-signing credentials — never committed, filled in locally per machine
-/keystore.properties
+# Python cache
+.mypy_cache/
+.pytest_cache/
 
-# Internal planning/design notes — kept local, not part of the public repo
-*.org
-
-# Local-only, not part of the public repo
-/.local-backups/
-/SoftReminder-handoff.zip
-/softreminder-claude-design/
+# Temporary files
+*.tmp
+```

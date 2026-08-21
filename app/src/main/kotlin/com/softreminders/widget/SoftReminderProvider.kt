@@ -82,19 +82,21 @@ class SoftReminderProvider : AppWidgetProvider() {
     /** [A] the instant path. Recolor synchronously, then persist + re-arm async. */
     private fun handleReset(context: Context, intent: Intent) {
         val widgetId = intent.getIntExtra(EXTRA_WIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        val index = intent.getIntExtra(EXTRA_TILE_INDEX, -1)
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || index < 0) return
+        val reminderId = intent.getLongExtra(EXTRA_REMINDER_ID, -1L)
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID || reminderId < 0) return
 
         val now = System.currentTimeMillis()
         val store = ReminderStore.get(context)
-        val id = store.activeIdAt(index) ?: return
+        val reminders = store.activeSnapshot()
+        val index = reminders.indexOfFirst { it.id == reminderId }
+        if (index < 0) return // reminder no longer exists
         val mgr = AppWidgetManager.getInstance(context)
 
-        store.resetInPlace(id, now)                                 // in-memory only
+        store.resetInPlace(reminderId, now)                                 // in-memory only
         // The new band is USUALLY green, but a steady-cycle reminder's reset
         // advances the anchor by whole cycles, and a very late reset can land
         // already inside the orange zone — so compute it, don't assume.
-        val band = store.activeSnapshot().firstOrNull { it.id == id }
+        val band = store.activeSnapshot().firstOrNull { it.id == reminderId }
             ?.let { bandFor(it, now) } ?: Band.GREEN
         BandCache.of(widgetId)[index] = band
         recolor(context, widgetId, columnsOf(mgr, widgetId), listOf(index to band)) // INSTANT
@@ -186,7 +188,7 @@ class SoftReminderProvider : AppWidgetProvider() {
 
         const val ACTION_RESET = "com.softreminders.action.RESET"
         private const val EXTRA_WIDGET_ID = "widget_id"
-        private const val EXTRA_TILE_INDEX = "tile_index"
+        private const val EXTRA_REMINDER_ID = "reminder_id"
 
         private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -274,7 +276,7 @@ class SoftReminderProvider : AppWidgetProvider() {
                 rv.setViewVisibility(CONTAINER_IDS[slot], View.VISIBLE)
                 rv.setTextViewText(TEXT_IDS[slot], r.text)
                 rv.setInt(FILL_IDS[slot], "setColorFilter", band.colorInt)
-                rv.setOnClickPendingIntent(CONTAINER_IDS[slot], resetIntent(context, widgetId, i))
+                rv.setOnClickPendingIntent(CONTAINER_IDS[slot], resetIntent(context, widgetId, r.id))
                 used[slot] = true
                 cache[i] = band
             }
@@ -303,14 +305,14 @@ class SoftReminderProvider : AppWidgetProvider() {
             )
         }
 
-        private fun resetIntent(context: Context, widgetId: Int, index: Int): PendingIntent {
+        private fun resetIntent(context: Context, widgetId: Int, reminderId: Long): PendingIntent {
             val intent = Intent(context, SoftReminderProvider::class.java).apply {
                 action = ACTION_RESET
-                data = Uri.parse("softreminder://reset/$widgetId/$index")
+                data = Uri.parse("softreminder://reset/$widgetId/$reminderId")
                 putExtra(EXTRA_WIDGET_ID, widgetId)
-                putExtra(EXTRA_TILE_INDEX, index)
+                putExtra(EXTRA_REMINDER_ID, reminderId)
             }
-            val req = widgetId * MAX_REMINDERS + index
+            val req = (widgetId * 31 + reminderId.toInt()).and(0x7FFFFFFF) // positive request code
             return PendingIntent.getBroadcast(
                 context, req, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
