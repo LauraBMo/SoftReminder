@@ -315,4 +315,322 @@ class SteadyCyclePauseResumeTest {
         // Should be at 5min / 10min = 0.5
         assertEquals(0.5f, resumed.elapsedFraction(resumeTime), 1e-6f)
     }
+
+    @Test
+    fun pauseResume_crossesMultipleCycles_correctWrapping() {
+        // Test pausing, then resuming after multiple full cycles have passed
+        val start = 1_000_000L
+        val cycleDur = 8 * 3_600_000L // 8h
+        
+        val active = Reminder(
+            id = 1L, text = "medication", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        // Pause at 2h mark
+        val pauseAt = start + 2 * 3_600_000L
+        val paused = active.copy(pausedElapsedMs = pauseAt - start)
+        
+        // Resume after 3 full cycles (24h later) + 3h into the next
+        val resumeAt = pauseAt + 3 * cycleDur + 3 * 3_600_000L
+        val resumed = paused.copy(
+            startTimestamp = resumeAt - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Should be at 3h / 8h = 0.375 of the current cycle
+        assertEquals(0.375f, resumed.elapsedFraction(resumeAt), 1e-6f)
+    }
+
+    @Test
+    fun pauseResume_veryShortCycle_precisionTest() {
+        // Test with very short cycle (1 minute) to verify precision
+        val start = 1_000_000L
+        val durMin = 1
+        
+        val active = Reminder(
+            id = 1L, text = "breathe", durationMinutes = durMin,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        // Pause at 30 seconds
+        val pauseAt = start + 30_000L
+        val paused = active.copy(pausedElapsedMs = pauseAt - start)
+        
+        // Verify fraction is exactly 0.5
+        assertEquals(0.5f, paused.elapsedFraction(pauseAt), 1e-6f)
+        
+        // Resume 1 hour later
+        val resumeAt = pauseAt + 3_600_000L
+        val resumed = paused.copy(
+            startTimestamp = resumeAt - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Should still be at 0.5 (30s / 60s)
+        assertEquals(0.5f, resumed.elapsedFraction(resumeAt), 1e-6f)
+    }
+
+    @Test
+    fun pauseResume_veryLongCycle_noOverflow() {
+        // Test with very long cycle (24 hours) to verify no overflow issues
+        val start = 1_000_000L
+        val durMin = 24 * 60 // 24 hours
+        
+        val active = Reminder(
+            id = 1L, text = "daily check", durationMinutes = durMin,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        // Pause at 12h mark
+        val pauseAt = start + 12 * 3_600_000L
+        val paused = active.copy(pausedElapsedMs = pauseAt - start)
+        
+        // Verify fraction is 0.5
+        assertEquals(0.5f, paused.elapsedFraction(pauseAt), 1e-6f)
+        
+        // Resume 1 week later
+        val resumeAt = pauseAt + 7 * 24 * 3_600_000L
+        val resumed = paused.copy(
+            startTimestamp = resumeAt - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Should still be at 0.5
+        assertEquals(0.5f, resumed.elapsedFraction(resumeAt), 1e-6f)
+    }
+
+    @Test
+    fun pauseResume_alternatingStates_multipleTimes() {
+        // Test alternating between paused and active states many times
+        val start = 1_000_000L
+        val cycleDur = 8 * 3_600_000L // 8h
+        
+        var reminder = Reminder(
+            id = 1L, text = "alternating", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        // Alternate 10 times with varying intervals
+        val intervals = listOf(
+            1 * 3_600_000L,  // 1h
+            2 * 3_600_000L,  // 2h
+            3 * 3_600_000L,  // 3h
+            1_800_000L,      // 30min
+            4_500_000L,      // 1h15min
+            6 * 3_600_000L,  // 6h
+            30_000L,         // 30s
+            90_000L,         // 1.5min
+            12 * 3_600_000L, // 12h (1.5 cycles)
+            500L             // 500ms
+        )
+        
+        var currentTime = start
+        
+        for (interval in intervals) {
+            currentTime += interval
+            
+            // Pause
+            val paused = reminder.copy(pausedElapsedMs = currentTime - reminder.startTimestamp)
+            
+            // Wait half the interval while paused
+            currentTime += interval / 2
+            
+            // Resume
+            reminder = paused.copy(
+                startTimestamp = currentTime - paused.pausedElapsedMs!!,
+                pausedElapsedMs = null
+            )
+        }
+        
+        // Calculate expected position
+        val totalElapsed = currentTime - start
+        val expectedFraction = (totalElapsed % cycleDur).toFloat() / cycleDur.toFloat()
+        val actualFraction = reminder.elapsedFraction(currentTime)
+        
+        // Allow small epsilon for accumulated floating point operations
+        assertEquals(expectedFraction, actualFraction, 1e-5f)
+    }
+
+    @Test
+    fun pauseResume_atExactBoundaries() {
+        // Test pausing and resuming at exact cycle boundaries (0%, 25%, 50%, 75%, 100%)
+        val start = 1_000_000L
+        val cycleDur = 8 * 3_600_000L // 8h
+        
+        val boundaries = listOf(
+            0.0f to 0L,
+            0.25f to 2 * 3_600_000L,
+            0.5f to 4 * 3_600_000L,
+            0.75f to 6 * 3_600_000L,
+            1.0f to 8 * 3_600_000L
+        )
+        
+        for ((expectedFrac, offset) in boundaries) {
+            val pauseAt = start + offset
+            val reminder = Reminder(
+                id = 1L, text = "boundary", durationMinutes = 480,
+                startTimestamp = start, steadyCycle = true
+            )
+            
+            val paused = reminder.copy(pausedElapsedMs = pauseAt - start)
+            
+            // Verify fraction matches expected
+            assertEquals(expectedFrac, paused.elapsedFraction(pauseAt), 1e-6f)
+            
+            // Resume after some time
+            val resumeAt = pauseAt + 1_000_000L
+            val resumed = paused.copy(
+                startTimestamp = resumeAt - paused.pausedElapsedMs!!,
+                pausedElapsedMs = null
+            )
+            
+            // Fraction should still match (time moved forward equally for both)
+            assertEquals(expectedFrac, resumed.elapsedFraction(pauseAt), 1e-6f)
+        }
+    }
+
+    @Test
+    fun pauseResume_steadyCycle_vs_regularCycle_difference() {
+        // Verify that steady-cycle and regular cycle behave identically for pause/resume
+        // The difference only appears in reset behavior, not pause/resume
+        val start = 1_000_000L
+        
+        val steadyReminder = Reminder(
+            id = 1L, text = "steady", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        val regularReminder = Reminder(
+            id = 2L, text = "regular", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = false
+        )
+        
+        // Pause both at same time
+        val pauseAt = start + 3 * 3_600_000L // 3h
+        val pausedSteady = steadyReminder.copy(pausedElapsedMs = pauseAt - start)
+        val pausedRegular = regularReminder.copy(pausedElapsedMs = pauseAt - start)
+        
+        // Both should have same fraction
+        assertEquals(pausedRegular.elapsedFraction(pauseAt), pausedSteady.elapsedFraction(pauseAt), 1e-6f)
+        
+        // Resume both at same time
+        val resumeAt = pauseAt + 5_000_000L
+        val resumedSteady = pausedSteady.copy(
+            startTimestamp = resumeAt - pausedSteady.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        val resumedRegular = pausedRegular.copy(
+            startTimestamp = resumeAt - pausedRegular.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Both should still have same fraction
+        assertEquals(resumedRegular.elapsedFraction(resumeAt), resumedSteady.elapsedFraction(resumeAt), 1e-6f)
+    }
+
+    @Test
+    fun pauseResume_edgeCase_zeroDurationPause() {
+        // Test pausing and immediately resuming (zero duration pause)
+        val start = 1_000_000L
+        
+        val reminder = Reminder(
+            id = 1L, text = "instant", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        val pauseAt = start + 2 * 3_600_000L
+        
+        // Pause and immediately resume at same timestamp
+        val paused = reminder.copy(pausedElapsedMs = pauseAt - start)
+        val resumed = paused.copy(
+            startTimestamp = pauseAt - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // Should be unchanged
+        assertEquals(reminder.elapsedFraction(pauseAt), resumed.elapsedFraction(pauseAt), 1e-6f)
+        assertEquals(resumed.startTimestamp, reminder.startTimestamp)
+    }
+
+    @Test
+    fun pauseResume_practicalScenarios_medicationReminders() {
+        // Real-world scenario: medication reminder every 8 hours
+        // User pauses during sleep, resumes in morning
+        
+        val eveningStart = 8 * 3_600_000L // 8 AM epoch time
+        val sleepTime = 22 * 3_600_000L // 10 PM (14h later)
+        val wakeTime = 30 * 3_600_000L // 6 AM next day (22h later)
+        
+        val medication = Reminder(
+            id = 1L, text = "Take medication", durationMinutes = 480,
+            startTimestamp = eveningStart, steadyCycle = true
+        )
+        
+        // At 10 PM, user is 14h into 8h cycle = 6h into second cycle (0.75)
+        val pauseAt = eveningStart + sleepTime
+        val paused = medication.copy(pausedElapsedMs = pauseAt - eveningStart)
+        
+        // Verify fraction at pause (should be 0.75 = 6h / 8h)
+        assertEquals(0.75f, paused.elapsedFraction(pauseAt), 1e-6f)
+        
+        // User sleeps until 6 AM (8h pause)
+        val resumeAt = pauseAt + 8 * 3_600_000L
+        val resumed = paused.copy(
+            startTimestamp = resumeAt - paused.pausedElapsedMs!!,
+            pausedElapsedMs = null
+        )
+        
+        // After 8h pause, should still be at 0.75 (frozen during sleep)
+        assertEquals(0.75f, resumed.elapsedFraction(resumeAt), 1e-6f)
+        
+        // But relative to original timeline, we're now at 22h total
+        // 22h % 8h = 6h = 0.75 ✓
+    }
+
+    @Test
+    fun pauseResume_stressTest_randomIntervals() {
+        // Stress test with pseudo-random intervals
+        val start = 1_000_000L
+        val cycleDur = 8 * 3_600_000L
+        
+        var reminder = Reminder(
+            id = 1L, text = "stress", durationMinutes = 480,
+            startTimestamp = start, steadyCycle = true
+        )
+        
+        var currentTime = start
+        
+        // Deterministic "random" sequence for reproducibility
+        val seed = 42L
+        var state = seed
+        
+        repeat(1000) { i ->
+            // Generate pseudo-random interval (1s to 1h)
+            state = (state * 1103515245 + 12345) and 0x7FFFFFFF
+            val interval = 1_000L + (state % 3_600_000L)
+            
+            currentTime += interval
+            
+            // Pause
+            val paused = reminder.copy(pausedElapsedMs = currentTime - reminder.startTimestamp)
+            
+            // Wait random time while paused
+            state = (state * 1103515245 + 12345) and 0x7FFFFFFF
+            val pauseDuration = 100L + (state % 10_000L)
+            currentTime += pauseDuration
+            
+            // Resume
+            reminder = paused.copy(
+                startTimestamp = currentTime - paused.pausedElapsedMs!!,
+                pausedElapsedMs = null
+            )
+        }
+        
+        // Verify final state is valid (fraction in [0, 1])
+        val finalFraction = reminder.elapsedFraction(currentTime)
+        assert(finalFraction >= 0f && finalFraction <= 1.0f) {
+            "Final fraction $finalFraction out of range [0, 1]"
+        }
+    }
 }
