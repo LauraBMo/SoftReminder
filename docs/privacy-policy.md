@@ -1,6 +1,6 @@
 # Privacy Policy — SoftReminder
 
-**Last updated: 2026-08-03**
+**Last updated: 2026-08-22**
 
 SoftReminder does not collect, store, transmit, or share any personal data,
 from anyone, ever. This page exists because Google Play requires a privacy
@@ -13,9 +13,17 @@ Nothing, because it has no way to. SoftReminder has no account system, no
 analytics, no advertising, no crash-reporting service, and no network
 permission of any kind — it cannot connect to the internet even if it wanted
 to. The only thing the app stores is the reminders you create (titles, cycle
-lengths, and their current progress), and that lives exclusively in your
-phone's local app storage. It is never transmitted anywhere, never backed up
-to a server, and never visible to anyone but you.
+lengths, and their current progress), and that lives in your phone's local
+app storage. SoftReminder never transmits it anywhere, and never shows it to
+anyone but you.
+
+One clarification, so this is completely accurate: if you have Android's own
+device backup switched on, your phone may include SoftReminder's stored
+reminders in your Google account backup, exactly as it does for other apps.
+That backup is an Android feature that you control and Google encrypts — it
+is not something SoftReminder sends, requests, or can read. You can switch it
+off in your phone's system settings, or leave it on so your reminders survive
+setting up a new phone.
 
 ## Permissions
 

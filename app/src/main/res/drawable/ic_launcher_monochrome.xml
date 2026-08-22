@@ -1,0 +1,25 @@
+<!-- Themed-icon (Android 13+) silhouette of the same mark. One colour only:
+     the system tints this, so the bands read as shape and gap, not as hue. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M55.89,23.06 A31,31 0 0,1 81.74,67.83 L73.82,63.88 A22.14,22.14 0 0,0 55.35,31.9 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M79.85,71.11 A31,31 0 0,1 28.15,71.11 L35.54,66.22 A22.14,22.14 0 0,0 72.46,66.22 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M26.26,67.83 A31,31 0 0,1 52.11,23.06 L52.65,31.9 A22.14,22.14 0 0,0 34.18,63.88 Z" />
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="3.24"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L54,34.92" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M50.59,54 A3.41,3.41 0 1,0 57.41,54 A3.41,3.41 0 1,0 50.59,54 Z" />
+</vector>

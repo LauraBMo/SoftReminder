@@ -1,9 +1,31 @@
+<!-- The three-band cycle: green -> orange -> red CLOCKWISE from twelve, the
+     same order and the same tokens the widget tiles use (ui/theme/Color.kt).
+     Gaps are the background showing through - sharp bands, no gradient.
+     Geometry is generated, not hand-tuned: ring outer r=31 in the 108 viewport
+     keeps the whole mark inside the 72dp adaptive-icon safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
+        android:fillColor="#B8CFA3"
+        android:pathData="M55.89,23.06 A31,31 0 0,1 81.74,67.83 L73.82,63.88 A22.14,22.14 0 0,0 55.35,31.9 Z" />
+    <path
+        android:fillColor="#EFC788"
+        android:pathData="M79.85,71.11 A31,31 0 0,1 28.15,71.11 L35.54,66.22 A22.14,22.14 0 0,0 72.46,66.22 Z" />
+    <path
+        android:fillColor="#D97B6C"
+        android:pathData="M26.26,67.83 A31,31 0 0,1 52.11,23.06 L52.65,31.9 A22.14,22.14 0 0,0 34.18,63.88 Z" />
+    <path
+        android:strokeColor="#2A2724"
+        android:strokeWidth="3.24"
+        android:strokeLineCap="round"
+        android:pathData="M54,54 L54,34.92" />
+    <path
         android:fillColor="#2A2724"
-        android:pathData="M20,54 L88,54 Q88,70 54,70 Q20,70 20,54Z" />
+        android:pathData="M50.59,54 A3.41,3.41 0 1,0 57.41,54 A3.41,3.41 0 1,0 50.59,54 Z" />
+    <path
+        android:fillColor="#F6F1E6"
+        android:pathData="M52.72,54 A1.28,1.28 0 1,0 55.28,54 A1.28,1.28 0 1,0 52.72,54 Z" />
 </vector>
