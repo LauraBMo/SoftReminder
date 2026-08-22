@@ -30,7 +30,10 @@ android {
         applicationId = "com.softreminders"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
+        // versionCode must increase on every build Play accepts, and Play reserves
+        // a code permanently once an AAB carrying it is uploaded - discarding the
+        // release does not free it. 1 was consumed by a discarded draft (2026-08-21).
+        versionCode = 2
         versionName = "1.0"
     }
 
