@@ -4,16 +4,23 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import com.softreminders.data.ReminderStore
 import com.softreminders.domain.nextBoundaryMs
+import com.softreminders.domain.useExactAlarms
 
 /**
  * Boundary tick scheduler — the efficient, battery-cheap [B] path.
  *
- * With sharp bands a color only changes at 2 instants per reminder, so we set
- * ONE INEXACT alarm at the soonest upcoming boundary across all reminders. It
- * needs NO exact-alarm permission on targetSdk 36 — a real battery + permission
- * win on OnePlus. The interactive reset repaint does not depend on this at all.
+ * With sharp bands a color changes only at a boundary, so we set ONE alarm at the
+ * soonest one across all reminders: the wait-to-green flip of a steady-cycle
+ * reminder reset early, the orange crossing, or done (see [nextBoundaryMs]). The
+ * interactive reset repaint does not depend on this at all.
+ *
+ * INEXACT BY DEFAULT, exact only when the user has granted the exact-alarm
+ * special access (branch exact-alarm; see [useExactAlarms]). The default path
+ * needs no permission at all, which on targetSdk 36 is a real battery and
+ * permission win on OnePlus.
  *
  * How inexact, measured (dumpsys alarm, OxygenOS): windowLength 3600000 — the OS
  * may batch the firing up to an HOUR late, not the "~30s" the v3 notes claimed.
@@ -45,13 +52,33 @@ object Ticker {
         }
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val at = next.coerceAtLeast(now + 1_000L)
-        // Still INEXACT and still permission-free — never setExact*. But NOT plain
-        // set(RTC, …): that is non-wakeup and Doze parks it until the next
-        // maintenance window, which on OxygenOS could mean never. setAndAllowWhileIdle
-        // is the one inexact alarm Doze honors; it is rate-limited to roughly one
-        // per 9 min per app, and our boundaries are hours-to-days apart.
-        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(context))
+        // Never plain set(RTC, …): that is non-wakeup and Doze parks it until the
+        // next maintenance window, which on OxygenOS could mean never. Both
+        // branches below are Doze-honored wakeups.
+        if (useExactAlarms(Build.VERSION.SDK_INT, grantedExactAlarms(am))) {
+            // EXPERIMENTAL, branch exact-alarm. Only reachable while the special
+            // access is granted; see the manifest note for why that is
+            // SCHEDULE_EXACT_ALARM and never USE_EXACT_ALARM. Still a WAKEUP alarm,
+            // so Doze rate-limits it like any other: the grant buys punctuality
+            // while the device is AWAKE, not fidelity in a pocket.
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(context))
+        } else {
+            // The inexact default. Rate-limited to roughly one per 9 min per app,
+            // and our boundaries are hours-to-days apart - but its WINDOW is the
+            // measured hour, which is what the exact branch above is buying.
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(context))
+        }
     }
+
+    /**
+     * The special access, re-read on EVERY arm rather than cached. It is a
+     * per-user toggle that can be revoked at any moment, and this check is the
+     * only thing standing between [AlarmManager.setExactAndAllowWhileIdle] and a
+     * SecurityException. Guarded on 31 for the call itself, since the method does
+     * not exist below it; [useExactAlarms] carries the rest of the rule.
+     */
+    private fun grantedExactAlarms(am: AlarmManager): Boolean =
+        Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()
 
     fun cancel(context: Context) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

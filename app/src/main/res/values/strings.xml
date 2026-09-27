@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">SoftReminder</string>
+    <!-- The widget picker's one-liner (android:description, API 31+; older
+         launchers ignore the attribute). Her words, 2026-09-21. Note the
+         spelling: the rest of the app's text says "colour", this says "Color" -
+         left exactly as she wrote it rather than silently harmonised. -->
+    <string name="widget_description">Color reminders on their own cycle</string>
 </resources>

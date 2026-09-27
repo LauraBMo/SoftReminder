@@ -1,5 +1,6 @@
 package com.softreminders.widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -44,6 +45,11 @@ class SoftReminderProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, mgr: AppWidgetManager, widgetIds: IntArray) {
         val now = System.currentTimeMillis()
+        // Placement bookkeeping BEFORE painting: onUpdate is also the 30-minute net,
+        // every re-arm, and a resize, so it is only by comparing ids that an
+        // addition can be told from a refresh. The AUTHORITATIVE list is passed, not
+        // `widgetIds`, because the system delivers subsets — see [WidgetAsk].
+        WidgetAsk.noteWidgets(context, allWidgetIds(context))
         val reminders = ReminderStore.get(context).activeSnapshot()
         widgetIds.forEach { pushFull(context, mgr, it, reminders, now) }
         Ticker.scheduleNextBoundary(context, now)
@@ -61,6 +67,10 @@ class SoftReminderProvider : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, widgetIds: IntArray) {
         widgetIds.forEach { BandCache.clear(it) }
+        // Reconcile the placement set AFTER the removal, because widget ids are
+        // recycled: a stale id left in the set would make a later widget that
+        // reuses it look like one we had already seen, and swallow its ask.
+        WidgetAsk.noteWidgets(context, allWidgetIds(context))
         if (allWidgetIds(context).isEmpty()) Ticker.cancel(context)
     }
 
@@ -75,6 +85,13 @@ class SoftReminderProvider : AppWidgetProvider() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
+            // The exact-alarm grant changed. Documented as sent when the user
+            // GRANTS it, and the pending alarm was armed under the old precision,
+            // so it needs re-arming at the new one. A revoke sends nothing, and
+            // does not need to: Ticker re-reads the grant on every arm and falls
+            // back on its own. This path matters because the grant is usually
+            // given from system settings, with the app not running.
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
             -> handleReArm(context)
         }
     }
@@ -90,12 +107,22 @@ class SoftReminderProvider : AppWidgetProvider() {
         val reminders = store.activeSnapshot()
         val index = reminders.indexOfFirst { it.id == reminderId }
         if (index < 0) return // reminder no longer exists
+        // Total reminders are uncapped; MAX_REMINDERS is only the widget's visible
+        // cap. A tap can resolve past it if the list shifted since paint (e.g. a
+        // paused reminder reactivated ahead of this one) — guard as handleTick does,
+        // or BandCache[index] (and FILL_IDS via recolor) would overflow.
+        if (index >= MAX_REMINDERS) return
         val mgr = AppWidgetManager.getInstance(context)
 
         store.resetInPlace(reminderId, now)                                 // in-memory only
         // The new band is USUALLY green, but a steady-cycle reminder's reset
-        // advances the anchor by whole cycles, and a very late reset can land
-        // already inside the orange zone — so compute it, don't assume.
+        // advances the anchor by whole cycles, so a reset BEFORE its slot leaves
+        // the anchor in the future and the tile goes Band.WAITING - the same green
+        // with the wait check on it - until the grid boundary. A very late reset
+        // can land already inside the orange zone. So compute it, don't assume.
+        // The `?:` covers only the reminder being deleted between the lookup above
+        // and here. Nothing is waiting in that case, so green is the neutral
+        // default; WAITING would put the wait check on a reminder that is gone.
         val band = store.activeSnapshot().firstOrNull { it.id == reminderId }
             ?.let { bandFor(it, now) } ?: Band.GREEN
         BandCache.of(widgetId)[index] = band
@@ -208,6 +235,19 @@ class SoftReminderProvider : AppWidgetProvider() {
             R.id.tile_fill_16, R.id.tile_fill_17, R.id.tile_fill_18, R.id.tile_fill_19,
             R.id.tile_fill_20, R.id.tile_fill_21, R.id.tile_fill_22, R.id.tile_fill_23,
         )
+        // The wait check, painted between the fill and the title (layout order),
+        // in the same paint order here. Its visibility is the ONLY thing that
+        // makes Band.WAITING different from Band.GREEN on a tile — the fill colour
+        // is identical — so every paint path below must set it, and [recolor] has
+        // to do it on a partial update too or a check would outlive its wait.
+        private val MARK_IDS = intArrayOf(
+            R.id.tile_mark_0, R.id.tile_mark_1, R.id.tile_mark_2, R.id.tile_mark_3,
+            R.id.tile_mark_4, R.id.tile_mark_5, R.id.tile_mark_6, R.id.tile_mark_7,
+            R.id.tile_mark_8, R.id.tile_mark_9, R.id.tile_mark_10, R.id.tile_mark_11,
+            R.id.tile_mark_12, R.id.tile_mark_13, R.id.tile_mark_14, R.id.tile_mark_15,
+            R.id.tile_mark_16, R.id.tile_mark_17, R.id.tile_mark_18, R.id.tile_mark_19,
+            R.id.tile_mark_20, R.id.tile_mark_21, R.id.tile_mark_22, R.id.tile_mark_23,
+        )
         private val TEXT_IDS = intArrayOf(
             R.id.tile_text_0, R.id.tile_text_1, R.id.tile_text_2, R.id.tile_text_3,
             R.id.tile_text_4, R.id.tile_text_5, R.id.tile_text_6, R.id.tile_text_7,
@@ -276,6 +316,7 @@ class SoftReminderProvider : AppWidgetProvider() {
                 rv.setViewVisibility(CONTAINER_IDS[slot], View.VISIBLE)
                 rv.setTextViewText(TEXT_IDS[slot], r.text)
                 rv.setInt(FILL_IDS[slot], "setColorFilter", band.colorInt)
+                rv.setViewVisibility(MARK_IDS[slot], markVisibility(band))
                 rv.setOnClickPendingIntent(CONTAINER_IDS[slot], resetIntent(context, widgetId, r.id))
                 used[slot] = true
                 cache[i] = band
@@ -288,13 +329,28 @@ class SoftReminderProvider : AppWidgetProvider() {
             mgr.updateAppWidget(widgetId, rv)
         }
 
-        /** The shared repaint primitive. Recolors changed reminders' slots. Empty → zero IPC. */
+        /**
+         * The shared repaint primitive. Recolors changed reminders' slots and sets
+         * each one's wait check. Empty → zero IPC.
+         *
+         * Both halves are needed even on a partial update: WAITING and GREEN paint
+         * the same colour, so a diff can fire on a change the colour filter alone
+         * would render as a no-op - the grid boundary clearing a check.
+         */
         private fun recolor(context: Context, widgetId: Int, cols: Int, changes: List<Pair<Int, Band>>) {
             if (changes.isEmpty()) return
             val rv = RemoteViews(context.packageName, R.layout.widget_softreminder)
-            for ((index, band) in changes) rv.setInt(FILL_IDS[slotFor(index, cols)], "setColorFilter", band.colorInt)
+            for ((index, band) in changes) {
+                val slot = slotFor(index, cols)
+                rv.setInt(FILL_IDS[slot], "setColorFilter", band.colorInt)
+                rv.setViewVisibility(MARK_IDS[slot], markVisibility(band))
+            }
             AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(widgetId, rv)
         }
+
+        /** [Band.showsDoneMark] as a View visibility. One home, so both paint paths agree. */
+        private fun markVisibility(band: Band): Int =
+            if (band.showsDoneMark) View.VISIBLE else View.GONE
 
         private fun openAppIntent(context: Context): PendingIntent {
             val intent = Intent(context, MainActivity::class.java)

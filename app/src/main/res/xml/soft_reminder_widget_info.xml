@@ -9,6 +9,14 @@
      It was 0 in v3, on the assumption the self-tick alone was reliable; days of
      frozen-green tiles on OnePlus showed it is not.
      The real square-tile grid is the initialLayout (§3: correct metadata). -->
+
+<!-- The picker entry: one line of description, and the LAUNCHER ICON as the
+     preview. She looked at the alternative - a rendered 2x2 grid of real tiles,
+     via previewLayout on API 31+ with a vector for older devices - and judged
+     the app icon MORE IDENTIFIABLE, which is the property a picker entry is
+     actually for. So there is deliberately no previewLayout here: on Android 12+
+     it takes precedence and would silently undo that choice. WidgetPickerTest
+     pins both halves, description and icon. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="58dp"
     android:minHeight="58dp"
@@ -17,6 +25,7 @@
     android:targetCellWidth="1"
     android:targetCellHeight="1"
     android:updatePeriodMillis="1800000"
+    android:description="@string/widget_description"
     android:previewImage="@mipmap/ic_launcher"
     android:initialLayout="@layout/widget_softreminder"
     android:resizeMode="horizontal|vertical"

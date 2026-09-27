@@ -11,8 +11,9 @@ plugins {
 // (the state right after copying the example), release builds fall back to
 // the debug key — same as before this file existed — so a plain
 // `./gradlew assembleRelease` on a machine without the file still works for
-// informal builds; only a machine with the filled-in file produces something
-// installable on top of a Play-App-Signing-enrolled listing.
+// informal builds. A machine WITH the filled-in file signs with the real
+// release key, which is Play's UPLOAD key - so the result is NOT installable
+// over a Play install. See the release-key note below.
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -32,9 +33,12 @@ android {
         targetSdk = 36
         // versionCode must increase on every build Play accepts, and Play reserves
         // a code permanently once an AAB carrying it is uploaded - discarding the
-        // release does not free it. 1 was consumed by a discarded draft (2026-08-21).
-        versionCode = 2
-        versionName = "1.0"
+        // release does not free it. 1 was consumed by a discarded draft
+        // (2026-08-21), 2 by the bundle the closed test is running (08-22), and 3
+        // by the 1.1 bundle uploaded 2026-09-27 (inactive, never rolled out - it
+        // predates the exact-alarm "Not now" fix, so it is superseded).
+        versionCode = 4
+        versionName = "1.1"
     }
 
     signingConfigs {
@@ -47,9 +51,13 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        // The real release key, enrolled in Play App Signing (ToPublish.org
-        // §Phase 1). Only registered when keystore.properties actually has
-        // both passwords filled in — see the loading comment above.
+        // The real release key, which Play treats as the UPLOAD key: Play App
+        // Signing holds a Google-generated app signing key (verified 2026-09-20
+        // off an APK downloaded from the Console), so an APK built here cannot be
+        // installed over a Play install. For a shareable artifact use Play's own
+        // signed APK - see the cut-release-build skill. Only registered when
+        // keystore.properties has both passwords filled in — see the loading
+        // comment above.
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(keystoreProperties.getProperty("storeFile"))

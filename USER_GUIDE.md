@@ -35,6 +35,27 @@ The app is really just the *editor*; day to day you'll look at the widget.
    single column, a wide short one shows a single row, a square one shows a
    grid. It can show up to 16 reminders at once.
 
+### The one question the app asks
+
+The first time you open the app after adding a widget, it asks whether it may use
+Android's **Alarms & reminders** access. This is optional, and the app works
+either way.
+
+- **Allow** opens your phone's settings screen for that access. Android gives an
+  app no way to ask for it directly, so that screen is the only place it can be
+  granted.
+- **Not now (ask on new widget)** leaves it alone, and the app will not raise it
+  again on its own. To change your mind later, remove the widget and add it
+  again, or find the setting yourself under Apps → SoftReminder.
+
+![The "Allow exact widget timing?" dialog](docs/screenshots/exact-timing-dialog.png)
+
+What it is for: without it, a reminder's colour change arrives whenever Android
+next gets round to waking the app, which can be up to about 30 minutes late.
+With it, colour changes arrive within a minute or two of when they are due. On
+Android 11 and older there is no such access to grant and nothing is asked -
+those phones apply it by default.
+
 *(Screenshots pending - these need long-pressing and drag-resizing your actual placed widget, which I held off automating since a misfire could rearrange your real home screen. Happy to do it if you want to hand me the phone for a moment, or grab these two yourself.)*
 
 ---
@@ -143,9 +164,10 @@ on the grid*:
 
 - **You reset a bit early** (say, 20 minutes before the 8-hour mark): the
   reminder doesn't restart from now - it waits out the remaining 20 minutes
-  and *then* starts the next cycle. The row reads something like
-  **"starts in 20 min · 8 h cycle"** until that moment arrives, shown in a
-  muted grey.
+  and *then* starts the next cycle. Until that moment arrives the row stays
+  **green**, reading something like **"starts in 20 min · 8 hours cycle"**,
+  and its widget tile carries a small **check** in the corner - green says
+  there is nothing to do yet, the check says this dose is already logged.
 - **You reset a bit late** (say, 15 minutes after it turned red): the 15
   minutes of lateness carries forward as if the new cycle already started -
   it doesn't wait, and it doesn't punish you for the delay either.
@@ -221,6 +243,10 @@ current band.
   up to about 30 minutes in the worst case (Android limits how often
   background apps are allowed to wake up); it's not instant like a live
   clock, but it doesn't need you to do anything either.
+- **A waiting steady-cycle reminder** (see §5) shows a small **check** in the
+  corner of its tile. Its next cycle hasn't begun yet, so the tile is green
+  exactly like a fresh one - the check is the only thing telling them apart,
+  because a tile has no room for the "starts in ..." line the list shows.
 
 *(Screenshot pending - same reason as above: needs retaking without your real home screen visible.)*
 
@@ -231,6 +257,11 @@ current band.
 **A tile looks frozen / wrong colour for a long time.**
 Tap the widget background to open the app - this always shows the true,
 live state. Opening the app also nudges the widget to repaint.
+
+**A check mark is still on a tile after the cycle restarted.**
+The tile repaints on Android's next background wake-up, so it can lag the true
+time by up to about 30 minutes; the list inside the app is always exact. Open
+the app and go back to your home screen - that alone repaints it.
 
 **The widget stopped updating after I changed something about the widget
 itself** (moved it, resized it oddly, or it's from before an app update).
@@ -250,7 +281,7 @@ timing is exact to the millisecond.
 
 ## Screenshot status
 
-7 of 12 captured, in `docs/screenshots/`, using two throwaway demo reminders
+8 of 13 captured, in `docs/screenshots/`, using two throwaway demo reminders
 ("Take pills", "Water plants" - plus a couple of short-lived ones just to
 show the orange/red bands) created and deleted via adb automation, with your
 5 real reminders backed up beforehand and restored byte-for-byte afterward
@@ -270,6 +301,15 @@ Still outstanding:
    deleted: both showed your real home screen apps/wallpaper behind the
    widget. Retake needs a tight crop on just the widget itself, not a full
    home-screen screenshot.
+`exact-timing-dialog.png` was the fifth and is captured (2026-09-25), now shown
+in section 1. It needed no automation - just a widget add, an app start, and a
+screenshot while the dialog was up.
+
+⚠ One correction worth carrying forward: that entry used to claim it "needs no
+demo data", and that was wrong. The dialog is modal, so the real reminder list
+sat visible behind it in the frame. The published image is cropped inside the
+dialog card, which carries no reminder names. Any future capture of an overlaid
+surface needs that same tight crop.
 
 2 and 3 need long-pressing and drag-resizing your actual placed widget on
 your real home screen - held off automating those since a misfire could

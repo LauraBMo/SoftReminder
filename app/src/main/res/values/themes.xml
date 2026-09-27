@@ -1,3 +1,12 @@
 <resources>
-    <style name="Theme.SoftReminder" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- The LAUNCH window, which the system draws before Compose has painted
+         anything. Without a windowBackground the parent's own shows through, and in
+         dark mode that is a pale one - so a phone set to dark would flash cream on
+         every cold start, in an app whose whole point is that it is quiet.
+
+         ⚠ The DARK half of this lives in values-night/themes.xml, and the two must
+         stay in step: a parent and a background each. -->
+    <style name="Theme.SoftReminder" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+    </style>
 </resources>

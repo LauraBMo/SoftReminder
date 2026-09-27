@@ -1,3 +1,13 @@
 <resources>
     <color name="ic_launcher_background">#F6F1E6</color>
+
+    <!-- The launch window's background, and its dark counterpart in values-night.
+
+         ⚠ These two are MIRRORS of Paper and DarkPage in ui/theme/Color.kt. A res
+         colour cannot read a Kotlin constant, so the values are repeated here by
+         necessity and this is the theme's only duplication. DarkThemeTest pins them
+         against the Kotlin tokens, so a drift fails a test rather than showing up as
+         a one-frame flash of the wrong colour on a cold start. -->
+    <color name="page">#F6F1E6</color>
+    <color name="page_dark">#453C32</color>
 </resources>

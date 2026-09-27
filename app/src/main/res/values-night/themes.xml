@@ -1,0 +1,20 @@
+<resources>
+    <!-- The dark launch window. Same style name as values/themes.xml, so the system
+         picks this one whenever the PHONE is in dark mode - which is the whole
+         switch for this app's dark theme, since it follows the system rather than a
+         setting of its own.
+
+         Only the launch window is decided here. Once Compose is up, the colours come
+         from SoftReminderTheme, and the system bar icon tint comes from
+         enableEdgeToEdge(), which reads the same phone setting - so the three cannot
+         disagree about which theme is on.
+
+         ⚠ windowLightStatusBar=false is what keeps the status bar icons light during
+         that first frame. It is the parent's default on a dark Material theme, but it
+         is set explicitly because the failure is invisible in light mode and only
+         shows on a device set to dark. -->
+    <style name="Theme.SoftReminder" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/page_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

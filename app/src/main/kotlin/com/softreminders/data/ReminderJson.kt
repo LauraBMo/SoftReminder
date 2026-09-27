@@ -12,12 +12,16 @@ import org.json.JSONObject
  *
  * Schema, one object per array element:
  *   {"id": Long, "text": String, "duration_min": Int, "start_ts": Long,
- *    "orange_threshold": Double, "paused_elapsed_ms": Long?, "steady_cycle": Boolean?}
+ *    "orange_threshold": Double, "paused_elapsed_ms": Long?, "steady_cycle": Boolean?,
+ *    "previous_start_ts": Long?}
  * Entries written before "orange_threshold" existed migrate cleanly via
  * optDouble(..., 0.70); "paused_elapsed_ms" is written ONLY when the reminder is
  * paused, so its absence means active and pre-pause entries migrate for free.
  * "steady_cycle" likewise is written only when true — absence means the default
  * kind (reset restarts from now), so older entries migrate for free too.
+ * "previous_start_ts" is written only when a reset is undoable, so its absence
+ * means "nothing to undo" and every entry written before it existed decodes with
+ * no undo on offer, which is correct.
  */
 object ReminderJson {
 
@@ -34,6 +38,8 @@ object ReminderJson {
                     // Absent (not null) when active — see the schema note above.
                     r.pausedElapsedMs?.let { put("paused_elapsed_ms", it) }
                     if (r.steadyCycle) put("steady_cycle", true)
+                    // Absent (not null) when there is no undo on offer.
+                    r.previousStartTs?.let { put("previous_start_ts", it) }
                 },
             )
         }
@@ -83,5 +89,11 @@ object ReminderJson {
         // paused offset ("paused the instant it was reset").
         pausedElapsedMs = if (o.has("paused_elapsed_ms")) o.getLong("paused_elapsed_ms") else null,
         steadyCycle = o.optBoolean("steady_cycle", false),
+        // Key absent ⇒ nothing to undo, which is how every pre-existing entry
+        // migrates. Read with has()/getLong rather than optLong's default even
+        // though a 0 anchor is nonsense in practice: an entry with start_ts 0 is
+        // already tolerated elsewhere (ReminderTimer guards startTimestamp <= 0),
+        // and a 0 sentinel here would quietly turn "undo back to 0" into "no undo".
+        previousStartTs = if (o.has("previous_start_ts")) o.getLong("previous_start_ts") else null,
     )
 }

@@ -11,7 +11,7 @@ package com.softreminders.ui
  * is what keeps 8 days from becoming a much worse "1.1 weeks".
  */
 fun formatDuration(minutes: Int): String {
-    if (minutes == 5040) return "½ week"
+    if (minutes == DurationUnit.WEEKS.minutes / 2) return "½ week"
     val unit = DurationUnit.entries.lastOrNull { minutes >= it.minutes && landsCleanlyIn(minutes, it) }
         ?: DurationUnit.MINUTES
     if (unit == DurationUnit.MINUTES) return "$minutes min"
@@ -19,7 +19,7 @@ fun formatDuration(minutes: Int): String {
 }
 
 /**
- * Two-unit duration for the edit sheet's bar labels: the largest unit that
+ * Two-unit duration for the edit screen's bar labels: the largest unit that
  * fits, plus the remainder in the next unit down — "2 days 12 h",
  * "1 h 30 min", "3 min 30 sec". A bar cursor can land anywhere in the cycle,
  * so unlike [formatDuration] this never shows a decimal: "2 days 12 h" is

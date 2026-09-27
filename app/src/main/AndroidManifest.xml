@@ -1,11 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The boundary alarm is inexact (setAndAllowWhileIdle), so NO exact-alarm
-         permission is needed. It is NOT nearly-on-time: the measured window is an
-         hour, so the widget's 30-min updatePeriodMillis, not this alarm, is what
-         bounds how stale a tile can look. Re-arm the lost alarm after reboot. -->
+    <!-- The boundary alarm is INEXACT by default (setAndAllowWhileIdle): it is NOT
+         nearly-on-time, the measured window is a full hour, so the widget's 30-min
+         updatePeriodMillis, not this alarm, is what bounds how stale a tile can
+         look. Re-arm the lost alarm after reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- EXPERIMENTAL, branch exact-alarm. An opportunistic upgrade, NOT a
+         requirement: when this special app access is granted the tick uses
+         setExactAndAllowWhileIdle, so a colour boundary lands on time instead of
+         up to 30 minutes late. Without the grant the code falls back to exactly
+         the behaviour above.
+
+         It is a per-user toggle in system settings (Settings > Apps > Special app
+         access > Alarms & reminders), DENIED BY DEFAULT for a new install on
+         Android 13+, so MainActivity asks and Ticker re-reads the grant on every
+         arm. Below API 31 no such permission exists and exact alarms are granted
+         unconditionally - see domain/AlarmPrecision.kt.
+
+         Deliberately NOT USE_EXACT_ALARM: Play restricts that one to alarm-clock
+         and calendar apps and enforces it as "remove across ALL TRACKS", which
+         would reach a running closed test. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:allowBackup="true"
@@ -43,6 +60,11 @@
                 <!-- NB: Intent.ACTION_TIME_CHANGED's string is TIME_SET, not TIME_CHANGED. -->
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <!-- The exact-alarm grant changed. Documented as sent when the user
+                     GRANTS it; a revoke is caught by the guard in Ticker, which
+                     re-reads the grant on every arm. String verified against the
+                     platform jar rather than remembered. -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

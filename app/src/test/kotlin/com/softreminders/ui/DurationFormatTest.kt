@@ -47,7 +47,7 @@ class DurationFormatTest {
         assertEquals("½ week", formatDuration(5040))
     }
 
-    // formatDurationSplit — the edit sheet's bar labels: largest unit plus the
+    // formatDurationSplit — the edit screen's bar labels: largest unit plus the
     // remainder in the next unit down, never a decimal. Takes SECONDS: minute
     // cycles show their sub-minute part as "sec" even though seconds are not
     // offered as a config unit.

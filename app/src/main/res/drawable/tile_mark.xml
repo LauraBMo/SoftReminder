@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "already done" check on a widget tile — Band.WAITING's whole account of
+     itself, because a tile has no text line to say it in words. Shown and hidden
+     per tile with setViewVisibility; never re-pointed at runtime, so the launcher
+     only ever inflates it from the layout.
+
+     Geometry is the FILL's box, not the container's: 48dp square, i.e. the 58dp
+     slot less the 3dp container padding and the 2dp fill margin, so the check
+     lands inside the coloured area and cannot drift into the ink frame if either
+     of those paddings is ever touched. It is drawn UNDER the text (see the layout
+     order) so a long title can never be painted over by it.
+
+     It sits in the BOTTOM-right corner, and that is the measured choice, not a
+     taste one. Top-right was the first cut and it lost its right arm behind the
+     first line of a 3-line title (rendered off-device at 6x, 2026-09-25), which
+     reads as a stray diagonal at the 58dp the launcher actually shows. The
+     obvious repair - give the title right padding while marked - is worse: the
+     box drops from 44dp to 36dp and a word that cannot wrap then clips at the
+     edge instead. Bottom-right works because of how text wraps: greedy wrapping
+     makes every line except the LAST one as full as it can be, so the last line
+     is the short one, and a 1-2 line title is centred vertically clear of the
+     mark entirely.
+
+     Ink at 50% (0x80). The wait is Green + this mark rather than a fourth colour
+     (see Band.WAITING): on Green the 50% ink lands at ~(113,123,99) against
+     (184,207,163), a ~76-level drop, so it reads at a glance without shouting,
+     and it survives every red-green colour blindness because it is a shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M31,35 L35,39 L43,31"
+        android:strokeColor="#802A2724"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

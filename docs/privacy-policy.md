@@ -27,14 +27,22 @@ setting up a new phone.
 
 ## Permissions
 
-SoftReminder requests exactly one Android permission:
+SoftReminder requests two Android permissions:
 
 - **Receive boot completed** - lets the app resume tracking your reminders'
   cycles after your phone restarts, so a reboot doesn't reset or lose your
   reminders. This permission does not grant access to any personal data.
+- **Alarms & reminders** - lets the app change a reminder's colour at the exact
+  moment it is due, rather than whenever Android next gets round to it. This one
+  is a special access rather than an ordinary permission: Android grants it from
+  your phone's own settings, the app asks once when you add a widget, and you can
+  turn it off again whenever you like. Like the other one, it grants no access to
+  any personal data.
 
 No other permissions are requested: no camera, no contacts, no location, no
-storage access beyond the app's own private data, no internet.
+storage access beyond the app's own private data, no internet. Declining the
+Alarms & reminders access is safe - the app behaves identically, colour changes
+just arrive when Android next gets round to them instead of on time.
 
 ## Third parties
 

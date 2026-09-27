@@ -34,6 +34,22 @@ data class Reminder(
      * overshoot in as already-elapsed.
      */
     val steadyCycle: Boolean = false,
+    /**
+     * The [startTimestamp] that the last EFFECTIVE reset displaced, so that reset
+     * can be undone. Non-null ⇒ this reminder has an undo on offer.
+     *
+     * It is the anchor itself rather than an elapsed offset on purpose: the app's
+     * other rewind path ([com.softreminders.data.ReminderStore.restoreElapsed])
+     * restores a FRACTION by re-anchoring to now, which for a steady-cycle
+     * reminder moves the fixed grid — the one property that kind exists to keep.
+     * An anchor restored exactly is correct for both kinds.
+     *
+     * Written by [afterReset] and retired by [afterUndo]. NOT set by an edit: see
+     * [com.softreminders.data.ReminderStore.update], which clears it, because an
+     * anchor recorded against an old cycle length no longer describes a sensible
+     * position in the new one.
+     */
+    val previousStartTs: Long? = null,
 ) {
     val isPaused: Boolean get() = pausedElapsedMs != null
 }
@@ -60,6 +76,79 @@ fun steadyResetStart(startTimestamp: Long, durationMs: Long, now: Long): Long {
     if (elapsed < 0L) return startTimestamp
     val k = (elapsed / durationMs).coerceAtLeast(1L)
     return startTimestamp + k * durationMs
+}
+
+/**
+ * The reminder after a RESET at [now], recording the anchor it displaced in
+ * [Reminder.previousStartTs] so the reset can be undone.
+ *
+ * Both reset paths (the app row's circle, and a widget tile's tap) go through
+ * here. They used to carry their own copy of this when-block, which is exactly
+ * how two paths that must agree stop agreeing.
+ *
+ *  - PAUSED: a reset only zeroes the frozen offset — the anchor does not move, so
+ *    nothing is recorded and any earlier offer is left standing.
+ *  - STEADY CYCLE: the anchor advances whole cycles ([steadyResetStart]). Resetting
+ *    again before the boundary is a deliberate NO-OP, and the previous offer is
+ *    left standing rather than cleared, because this field means "the anchor the
+ *    last EFFECTIVE reset displaced" — undo must always have something real to do.
+ *  - ORDINARY: the anchor becomes [now].
+ */
+fun Reminder.afterReset(now: Long): Reminder {
+    if (isPaused) return copy(pausedElapsedMs = 0L)
+    val next = if (steadyCycle) {
+        steadyResetStart(startTimestamp, durationMinutes * 60_000L, now)
+    } else {
+        now
+    }
+    return if (next == startTimestamp) this else
+        copy(startTimestamp = next, previousStartTs = startTimestamp)
+}
+
+/**
+ * Undo the last reset: put the anchor back exactly, and retire the offer so the
+ * same reset cannot be undone twice. A no-op when nothing is on offer.
+ */
+fun Reminder.afterUndo(): Reminder =
+    previousStartTs?.let { copy(startTimestamp = it, previousStartTs = null) } ?: this
+
+/**
+ * A copy of this reminder for the duplicate action: same title, cycle length,
+ * threshold and kind — and a FRESH start at [now], with [newId].
+ *
+ * Fresh rather than mirroring the original's position, because a copy is a new
+ * reminder: carrying over a half-elapsed dose would be actively wrong for the
+ * medicine schedules this app is mostly used for. And it deliberately does not
+ * inherit [previousStartTs] — it has no reset of its own to undo, so offering to
+ * rewind a countdown that never ran would be a lie.
+ *
+ * A paused original produces an ACTIVE copy: "duplicate" means "another one of
+ * these", and a copy that arrived switched off would be a surprise.
+ */
+fun Reminder.duplicated(newId: Long, now: Long): Reminder = copy(
+    id = newId,
+    startTimestamp = now,
+    pausedElapsedMs = null,
+    previousStartTs = null,
+)
+
+/**
+ * The list with [id] moved so that it ends up AT [toIndex], or unchanged when it is
+ * already there, the id is absent, or the target is outside the list.
+ *
+ * `removeAt` then `add`, in that order: the removal is what frees the slot, and
+ * after it [toIndex] is still a valid insertion point because the target index is
+ * expressed in the list the caller is looking at.
+ *
+ * The list ORDER is the whole of the reordering feature — nothing sorts the list
+ * anywhere in the app, and [ReminderJson] writes the array in order — so there is
+ * no order field to keep in step, and no migration for the reminders that already
+ * exist.
+ */
+fun List<Reminder>.moved(id: Long, toIndex: Int): List<Reminder> {
+    val from = indexOfFirst { it.id == id }
+    if (from < 0 || toIndex !in indices || from == toIndex) return this
+    return toMutableList().apply { add(toIndex, removeAt(from)) }
 }
 
 /**

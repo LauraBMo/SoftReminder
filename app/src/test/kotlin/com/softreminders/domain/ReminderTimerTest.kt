@@ -1,6 +1,5 @@
 package com.softreminders.domain
 
-import androidx.compose.ui.graphics.toArgb
 import com.softreminders.data.Reminder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,11 +7,16 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * Pure-JVM verification of the color math. The model is now THREE SHARP BANDS
- * (no blending — Checkpoint A), so cycleColor returns one of the exact tokens
- * and we can assert exact ARGB equality. The table pins each band and, crucially,
- * the SHARP boundaries: exactly at the threshold it is already orange; exactly at
- * t=1 it is already red.
+ * Pure-JVM verification of the color math. The bands are SHARP — no blending —
+ * so [bandFor] returns one of the exact tokens and we can assert exact ARGB
+ * equality. The table pins each band and, crucially, the SHARP boundaries:
+ * exactly at the threshold it is already orange; exactly at t=1 it is already red.
+ *
+ * This asserts [Band.colorInt], the ARGB the classic RemoteViews widget paints,
+ * rather than the Compose Color — the row and the tile read the same value, so
+ * pinning the one the widget uses covers both. The fourth state, Band.WAITING,
+ * is not reachable from a fraction at all: it needs the caller to say so, and it
+ * is pinned in [com.softreminders.data.SteadyResetTest].
  */
 class ReminderTimerTest {
 
@@ -37,11 +41,11 @@ class ReminderTimerTest {
     )
 
     @Test
-    fun cycleColor_matchesSharpBands() {
+    fun bandFor_matchesSharpBands() {
         for ((t, thr, expected) in cycleTable) {
-            val actual = ReminderTimer.cycleColor(t, thr).toArgb()
+            val actual = bandFor(t, thr).colorInt
             assertEquals(
-                "cycleColor(t=$t, thr=$thr) expected #%08X but was #%08X".format(expected, actual),
+                "bandFor(t=$t, thr=$thr) expected #%08X but was #%08X".format(expected, actual),
                 expected,
                 actual,
             )
@@ -113,5 +117,59 @@ class ReminderTimerTest {
     fun pausedReminder_stillClampsAnOverrunOffset() {
         // Paused while already overdue → pinned at 1, same as the active path.
         assertEquals(1f, reminder(1_000L, paused = 6_000_000L).elapsedFraction(1_000L), 0f)
+    }
+
+    // ── the +/- steppers (improvement list item 2) ───────────────────────────
+
+    @Test
+    fun stepPercent_neverSkipsADisplayedValue() {
+        // Every percentage this app shows is FLOORED — (fraction * 100).toInt() —
+        // and 0.70f - 0.01f is 0.68999994f, which floors to 68. Stepping by float
+        // subtraction would therefore move a "1%" button's number by TWO on the
+        // first press down from 70%. This walks a range in both directions and
+        // checks each step lands on the integer percent it claims, asserted the
+        // same way the UI computes it.
+        var f = 0.70f
+        for (expected in 69 downTo 60) {
+            f = ReminderTimer.stepPercent(f, -1)
+            assertEquals(expected, (f * 100).toInt())
+            assertEquals(expected / 100f, f, 0f)
+        }
+        for (expected in 61..70) {
+            f = ReminderTimer.stepPercent(f, +1)
+            assertEquals(expected, (f * 100).toInt())
+            assertEquals(expected / 100f, f, 0f)
+        }
+    }
+
+    @Test
+    fun stepPercent_clampsToTheRangeItIsGiven() {
+        // The threshold bar draws 0.30..0.95, so its buttons stop there too: a
+        // stepper that could reach 99% would describe a threshold the bar itself
+        // refuses to draw. The elapsed bar runs the whole cycle.
+        assertEquals(0.30f, ReminderTimer.stepPercent(0.30f, -1, 30, 95), 0f)
+        assertEquals(0.95f, ReminderTimer.stepPercent(0.95f, +1, 30, 95), 0f)
+        assertEquals(0f, ReminderTimer.stepPercent(0f, -1), 0f)
+        assertEquals(1f, ReminderTimer.stepPercent(1f, +1), 0f)
+    }
+
+    @Test
+    fun stepPercent_snapsAnOffPercentPositionBeforeStepping() {
+        // A threshold set by dragging is any float at all: 0.7234 is 72.34%, which
+        // snaps to the NEAREST whole percent (72) and steps from there. So the
+        // first press after an off-grid position can move by slightly more than
+        // 1% — 0.66% up, 1.34% down — and every press after that is exactly one.
+        assertEquals(0.73f, ReminderTimer.stepPercent(0.7234f, +1), 0f)
+        assertEquals(0.71f, ReminderTimer.stepPercent(0.7234f, -1), 0f)
+    }
+
+    @Test
+    fun stepPercent_backAndForthReturnsToTheStart() {
+        // The buttons are a round trip, not a ratchet: no drift accumulates over
+        // a long run of presses in both directions.
+        var f = 0.42f
+        repeat(13) { f = ReminderTimer.stepPercent(f, -1) }
+        repeat(13) { f = ReminderTimer.stepPercent(f, +1) }
+        assertEquals(0.42f, f, 0f)
     }
 }

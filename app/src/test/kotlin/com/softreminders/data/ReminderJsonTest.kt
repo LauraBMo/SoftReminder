@@ -133,6 +133,44 @@ class ReminderJsonTest {
     }
 
     @Test
+    fun roundTrip_preservesTheUndoAnchor() {
+        val undoable = listOf(
+            Reminder(
+                id = 1L, text = "pill", durationMinutes = 480,
+                startTimestamp = 9_000L, previousStartTs = 1_234L,
+            ),
+        )
+        val decoded = ReminderJson.decode(ReminderJson.encode(undoable))[0]
+        assertEquals(1_234L, decoded.previousStartTs)
+        assertEquals(9_000L, decoded.startTimestamp)
+    }
+
+    @Test
+    fun encode_noUndoOnOffer_omitsTheKeyEntirely() {
+        val obj = JSONArray(ReminderJson.encode(sample.take(1))).getJSONObject(0)
+        assertFalse(obj.has("previous_start_ts"))
+    }
+
+    @Test
+    fun decode_missingUndoKey_migratesToNothingOnOffer() {
+        // Every reminder written before undo existed looks like this, and "no undo
+        // on offer" is exactly right for one whose last reset nobody recorded.
+        val legacy = """[{"id":42,"text":"legacy","duration_min":30,"start_ts":42}]"""
+        assertNull(ReminderJson.decode(legacy)[0].previousStartTs)
+    }
+
+    @Test
+    fun decode_undoAnchorOfZero_isReadAsAnAnchor() {
+        // The reason this field decodes with has()/getLong and not optLong: a 0
+        // sentinel would silently turn "undo back to an anchor of 0" into "no undo
+        // on offer". ReminderTimer already tolerates a 0 start, so the pair is
+        // reachable.
+        val zero = """[{"id":42,"text":"legacy","duration_min":30,"start_ts":7,
+                       "previous_start_ts":0}]"""
+        assertEquals(0L, ReminderJson.decode(zero)[0].previousStartTs)
+    }
+
+    @Test
     fun encode_empty_isEmptyJsonArray() {
         assertEquals("[]", ReminderJson.encode(emptyList()))
         assertTrue(ReminderJson.decode("[]").isEmpty())

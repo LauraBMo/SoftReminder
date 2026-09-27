@@ -1,6 +1,6 @@
 package com.softreminders.domain
 
-import androidx.compose.ui.graphics.Color
+import kotlin.math.roundToInt
 
 /**
  * Timer logic + color progression.
@@ -33,14 +33,36 @@ object ReminderTimer {
         return (elapsedMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
     }
 
-    /** Compose-side color for elapsed fraction [t] — the sharp band's token. */
-    fun cycleColor(t: Float, orangeThreshold: Float = DEFAULT_ORANGE_AT): Color =
-        bandFor(t, orangeThreshold).color
-
     /** Default and bounds for the configurable orange threshold. */
     const val DEFAULT_ORANGE_AT = 0.70f
     const val MIN_ORANGE_AT = 0.30f
     const val MAX_ORANGE_AT = 0.95f
 
     fun clampThreshold(v: Float): Float = v.coerceIn(MIN_ORANGE_AT, MAX_ORANGE_AT)
+
+    /** The threshold bounds as whole percents, for the +/- steppers. */
+    val MIN_ORANGE_PERCENT = (MIN_ORANGE_AT * 100).roundToInt()
+    val MAX_ORANGE_PERCENT = (MAX_ORANGE_AT * 100).roundToInt()
+
+    /**
+     * [fraction] stepped by [deltaPercent] whole percent, snapped onto a whole
+     * percent first and clamped to [minPercent]..[maxPercent].
+     *
+     * The snap is not cosmetic. Almost every percentage this app shows is FLOORED
+     * — `(fraction * 100).toInt()` — and 0.70f - 0.01f is 0.68999994f, which floors
+     * to 68. So stepping by repeated float subtraction would make a "1%" button
+     * move the displayed number by TWO on the first press down from 70%, and the
+     * time label above the bar would read 5 h 31 m instead of a round 5 h 36 m.
+     * Stepping in whole percents keeps the readout moving by exactly the one
+     * percent the button promises.
+     */
+    fun stepPercent(
+        fraction: Float,
+        deltaPercent: Int,
+        minPercent: Int = 0,
+        maxPercent: Int = 100,
+    ): Float {
+        val pct = ((fraction * 100f).roundToInt() + deltaPercent).coerceIn(minPercent, maxPercent)
+        return pct / 100f
+    }
 }
